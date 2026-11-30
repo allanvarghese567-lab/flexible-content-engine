@@ -72,3 +72,15 @@ export interface ContentTypeConfig {
 }
 
 export type PromptInputs = Record<string, string>;
+
+// Tools
+export interface Tool {
+  id: string;
+  name: string;
+  description: string;
+  pricing: string;          // e.g. "Free", "Free tier", "Paid"
+  contentTypeId?: string;   // optional link to a content type
+  url?: string;
+  isSystem?: boolean;
+  createdAt: string;
+}
