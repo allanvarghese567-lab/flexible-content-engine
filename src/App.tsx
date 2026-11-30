@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { ContentTypeSelector } from "./components/ContentTypeSelector";
+import { PromptList } from "./components/PromptList";
+import { DynamicPromptForm } from "./components/DynamicPromptForm";
+import { ChecklistPanel } from "./components/ChecklistPanel";
+import { PlanPreview } from "./components/PlanPreview";
+import { getAllContentTypes } from "./config/contentTypes";
+import { youtubePrompts } from "./data/prompts/youtube.prompts";
+import { Prompt } from "./types";
+
+function App() {
+  const contentTypes = getAllContentTypes();
+  const [selectedTypeId, setSelectedTypeId] = useState(contentTypes[0]?.id || "youtube");
+  const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(youtubePrompts[0] || null);
+  const [generatedOutput, setGeneratedOutput] = useState<string | null>(null);
+
+  const currentType = contentTypes.find((t) => t.id === selectedTypeId);
+  const prompts = selectedTypeId === "youtube" ? youtubePrompts : [];
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Sidebar */}
+      <aside className="w-64 border-r border-border bg-surface p-5 flex flex-col gap-6">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">Content Engine</h1>
+          <p className="text-xs text-muted mt-1">Flexible AI content system</p>
+        </div>
+
+        <nav className="space-y-1 text-sm">
+          <div className="px-3 py-2 rounded-md bg-white/5 text-white">Prompts</div>
+          <div className="px-3 py-2 rounded-md text-muted hover:text-white cursor-pointer">Plans</div>
+          <div className="px-3 py-2 rounded-md text-muted hover:text-white cursor-pointer">Checklists</div>
+          <div className="px-3 py-2 rounded-md text-muted hover:text-white cursor-pointer">Templates</div>
+        </nav>
+
+        <div className="mt-auto text-xs text-muted">
+          v0.1.0 · Content-Type driven
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main className="flex-1 flex flex-col">
+        {/* Top bar */}
+        <header className="border-b border-border px-6 py-4 flex items-center justify-between">
+          <ContentTypeSelector
+            contentTypes={contentTypes}
+            selectedId={selectedTypeId}
+            onChange={(id) => {
+              setSelectedTypeId(id);
+              setSelectedPrompt(null);
+              setGeneratedOutput(null);
+            }}
+          />
+          <div className="text-sm text-muted">{currentType?.description}</div>
+        </header>
+
+        <div className="flex-1 grid grid-cols-12 gap-0">
+          {/* Prompt List */}
+          <div className="col-span-3 border-r border-border p-4 overflow-y-auto">
+            <h2 className="text-xs font-medium text-muted uppercase tracking-wider mb-3">
+              Prompts
+            </h2>
+            <PromptList
+              prompts={prompts}
+              selectedId={selectedPrompt?.id}
+              onSelect={setSelectedPrompt}
+            />
+          </div>
+
+          {/* Form + Output */}
+          <div className="col-span-6 p-6 overflow-y-auto">
+            {selectedPrompt ? (
+              <DynamicPromptForm
+                prompt={selectedPrompt}
+                onGenerate={(output) => setGeneratedOutput(output)}
+              />
+            ) : (
+              <div className="h-full flex items-center justify-center text-muted text-sm">
+                Select a prompt to get started
+              </div>
+            )}
+
+            {generatedOutput && (
+              <div className="mt-8 border border-border rounded-lg bg-surface p-4">
+                <h3 className="text-sm font-medium mb-2">Generated Prompt</h3>
+                <pre className="text-xs text-muted whitespace-pre-wrap leading-relaxed">
+                  {generatedOutput}
+                </pre>
+              </div>
+            )}
+          </div>
+
+          {/* Right panel */}
+          <div className="col-span-3 border-l border-border p-4 space-y-6 overflow-y-auto">
+            <ChecklistPanel contentTypeId={selectedTypeId} />
+            <PlanPreview contentTypeId={selectedTypeId} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default App;
