@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ContentTypeSelector } from "./components/ContentTypeSelector";
 import { PromptList } from "./components/PromptList";
 import { DynamicPromptForm } from "./components/DynamicPromptForm";
@@ -23,15 +23,15 @@ function App() {
     return [];
   }, [selectedTypeId]);
 
-  // Auto-select first prompt when content type changes
-  useMemo(() => {
+  // Auto-select first prompt when content type or prompts change
+  useEffect(() => {
     if (prompts.length > 0) {
       setSelectedPrompt(prompts[0]);
       setGeneratedOutput(null);
     } else {
       setSelectedPrompt(null);
     }
-  }, [selectedTypeId]);
+  }, [selectedTypeId, prompts]);
 
   return (
     <div className="min-h-screen bg-background flex">
