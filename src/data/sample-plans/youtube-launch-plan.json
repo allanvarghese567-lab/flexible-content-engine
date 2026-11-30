@@ -1,0 +1,38 @@
+{
+  "id": "plan_ai_sidehustle_30d",
+  "contentTypeId": "youtube",
+  "planType": "launch",
+  "title": "30-Day AI Side Hustle Launch Plan",
+  "niche": "Faceless AI Side Hustles",
+  "frequency": "2 videos per week",
+  "items": [
+    {
+      "week": 1,
+      "day": "Mon",
+      "title": "I Tested 5 AI Side Hustles So You Don’t Waste Time",
+      "format": "List",
+      "purpose": "Foundation + Trust"
+    },
+    {
+      "week": 1,
+      "day": "Thu",
+      "title": "The AI Side Hustle Nobody Talks About",
+      "format": "Story",
+      "purpose": "Curiosity + Authority"
+    },
+    {
+      "week": 2,
+      "day": "Mon",
+      "title": "How to Make Your First $100 with AI (Step-by-Step)",
+      "format": "Explainer",
+      "purpose": "Value + SEO"
+    },
+    {
+      "week": 2,
+      "day": "Thu",
+      "title": "I Spent $0 and Made Money with This AI Method",
+      "format": "Case Study",
+      "purpose": "Social Proof"
+    }
+  ]
+}

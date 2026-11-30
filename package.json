@@ -1,0 +1,17 @@
+{
+  "name": "flexible-content-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Flexible Content-Type driven prompt & content system",
+  "scripts": {
+    "dev": "echo \"Add your frontend framework here (Vite + React recommended)\"",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0"
+  }
+}
