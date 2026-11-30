@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ContentTypeSelector } from "./components/ContentTypeSelector";
 import { PromptList } from "./components/PromptList";
 import { DynamicPromptForm } from "./components/DynamicPromptForm";
@@ -6,16 +6,32 @@ import { ChecklistPanel } from "./components/ChecklistPanel";
 import { PlanPreview } from "./components/PlanPreview";
 import { getAllContentTypes } from "./config/contentTypes";
 import { youtubePrompts } from "./data/prompts/youtube.prompts";
+import { kdpPrompts } from "./data/prompts/kdp.prompts";
 import { Prompt } from "./types";
 
 function App() {
   const contentTypes = getAllContentTypes();
   const [selectedTypeId, setSelectedTypeId] = useState(contentTypes[0]?.id || "youtube");
-  const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(youtubePrompts[0] || null);
+  const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null);
   const [generatedOutput, setGeneratedOutput] = useState<string | null>(null);
 
   const currentType = contentTypes.find((t) => t.id === selectedTypeId);
-  const prompts = selectedTypeId === "youtube" ? youtubePrompts : [];
+
+  const prompts = useMemo(() => {
+    if (selectedTypeId === "youtube") return youtubePrompts;
+    if (selectedTypeId === "kdp_book") return kdpPrompts;
+    return [];
+  }, [selectedTypeId]);
+
+  // Auto-select first prompt when content type changes
+  useMemo(() => {
+    if (prompts.length > 0) {
+      setSelectedPrompt(prompts[0]);
+      setGeneratedOutput(null);
+    } else {
+      setSelectedPrompt(null);
+    }
+  }, [selectedTypeId]);
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -39,36 +55,38 @@ function App() {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="border-b border-border px-6 py-4 flex items-center justify-between">
+        <header className="border-b border-border px-6 py-4 flex items-center justify-between gap-4">
           <ContentTypeSelector
             contentTypes={contentTypes}
             selectedId={selectedTypeId}
             onChange={(id) => {
               setSelectedTypeId(id);
-              setSelectedPrompt(null);
               setGeneratedOutput(null);
             }}
           />
-          <div className="text-sm text-muted">{currentType?.description}</div>
+          <div className="text-sm text-muted truncate">{currentType?.description}</div>
         </header>
 
-        <div className="flex-1 grid grid-cols-12 gap-0">
+        <div className="flex-1 grid grid-cols-12 gap-0 min-h-0">
           {/* Prompt List */}
           <div className="col-span-3 border-r border-border p-4 overflow-y-auto">
             <h2 className="text-xs font-medium text-muted uppercase tracking-wider mb-3">
-              Prompts
+              Prompts ({prompts.length})
             </h2>
             <PromptList
               prompts={prompts}
               selectedId={selectedPrompt?.id}
-              onSelect={setSelectedPrompt}
+              onSelect={(p) => {
+                setSelectedPrompt(p);
+                setGeneratedOutput(null);
+              }}
             />
           </div>
 
           {/* Form + Output */}
-          <div className="col-span-6 p-6 overflow-y-auto">
+          <div className="col-span-5 p-6 overflow-y-auto">
             {selectedPrompt ? (
               <DynamicPromptForm
                 prompt={selectedPrompt}
@@ -91,7 +109,7 @@ function App() {
           </div>
 
           {/* Right panel */}
-          <div className="col-span-3 border-l border-border p-4 space-y-6 overflow-y-auto">
+          <div className="col-span-4 border-l border-border p-4 space-y-8 overflow-y-auto">
             <ChecklistPanel contentTypeId={selectedTypeId} />
             <PlanPreview contentTypeId={selectedTypeId} />
           </div>
