@@ -13,7 +13,19 @@ Users can also create their own content types and tools.
 - Content plans (table view)
 - Checklists per content type
 - Tools panel with **Add Tool** support (persisted in localStorage)
+- **React Router** with fallback 404 page
 - Feature tests with Vitest + React Testing Library
+
+## Routes
+
+| Path | Page |
+|------|------|
+| `/` | Prompts (default) |
+| `/plans` | Plans |
+| `/checklists` | Checklists |
+| `/tools` | Tools |
+| `/home` | Redirects to `/` |
+| `*` (any other) | **404 Fallback** → Not Found page |
 
 ## Getting Started
 
@@ -39,32 +51,21 @@ npm test
 npm run test:coverage
 ```
 
-### What is tested
-
-| Area | Tests |
-|------|-------|
-| Content Types | Loading YouTube & KDP configs |
-| Prompts | Count, uniqueness, placeholder markers |
-| Placeholder utils | Replacement + required field checks |
-| ContentTypeSelector | Rendering + click behavior |
-| PromptList | Rendering + selection |
-| DynamicPromptForm | Validation + generate flow |
-| Tools | Default tools integrity |
-
 ## Project Structure
 
 ```
 src/
 ├── components/          # UI components
+├── pages/               # Route pages (Prompts, Plans, Checklists, Tools, 404)
 ├── config/contentTypes/ # YouTube + KDP configs
 ├── data/
-│   ├── prompts/         # Prompt definitions
-│   ├── tools/           # Default tools
+│   ├── prompts/
+│   ├── tools/
 │   └── sample-plans/
 ├── services/
 ├── types/
-├── utils/               # Shared helpers (replacePlaceholders, etc.)
-└── test/                # Test setup
+├── utils/
+└── test/
 ```
 
 ## License
